@@ -114,11 +114,23 @@ WebAudio sounds) or vendored **Three.js r171** (MIT). See
 ## ✅ Testing
 
 ```bash
-npm test            # 67 checks: boot, UI, sockets, race, controls, AI, perf, controller, visuals
+npm test                 # full suite: 67 checks (~3 min) → QA_REPORT.md
+node tests/smoke.js      # quick boot smoke test (~30 s)
 ```
 
 Headless runs use Chromium with SwiftShader (`--enable-unsafe-swiftshader`);
 the report is written to `QA_REPORT.md`.
+
+### Debug scripts (kept as tooling)
+
+| Script | Purpose |
+| --- | --- |
+| `tests/debug-lap.js` | lap/checkpoint/finish state tracing |
+| `tests/debug-flow.js` | race state-machine flow tracing |
+| `tests/debug-controller.js` | pairing + control-packet round trip |
+| `tests/debug-tilt.js` / `debug-tilt2.js` | motion-permission + synthetic orientation events |
+
+Run any of them with the server up, e.g. `node tests/debug-tilt2.js`.
 
 ## 📄 Licence
 
