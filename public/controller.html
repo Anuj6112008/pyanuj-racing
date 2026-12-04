@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PYANUJ RACING — Phone Controller</title>
+<link rel="stylesheet" href="/css/controller.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%2305070d'/><text y='74' x='50' text-anchor='middle' font-size='64' font-family='Arial Black' fill='%2300e5ff'>P</text></svg>">
+</head>
+<body>
+<div id="ctrl-root">
+
+  <!-- ============ PAIRING SCREEN ============ -->
+  <section id="pair-screen" class="screen">
+    <div class="brand">PYANUJ <span>RACING</span></div>
+    <div class="sub">WIRELESS RACING CONTROLLER</div>
+    <div class="pair-box">
+      <label>ENTER PAIRING PIN</label>
+      <input id="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="······" autocomplete="one-time-code">
+      <button id="btn-connect" class="btn primary">CONNECT</button>
+      <div id="pair-status" class="status">Not connected</div>
+      <div class="hint">Find the 6-digit PIN on the game screen<br>(menu → CONNECT PHONE CONTROLLER)</div>
+    </div>
+  </section>
+
+  <!-- ============ CONTROLLER SCREEN ============ -->
+  <section id="pad-screen" class="screen hidden">
+    <header id="top-bar">
+      <div class="brand mini">PYANUJ <span>RACING</span></div>
+      <div id="conn-pill" class="pill off"><i></i><span id="conn-text">OFFLINE</span></div>
+      <div id="lat-pill" class="pill">-- ms</div>
+      <div id="tilt-readout" class="pill wide">TILT +0.00</div>
+      <button id="btn-cal" class="tool">⌖ CALIBRATE</button>
+      <button id="btn-motion" class="tool">📳 MOTION: OFF</button>
+    </header>
+
+    <!-- steering indicator -->
+    <div id="steer-strip">
+      <div class="ticks"></div>
+      <div id="steer-marker"></div>
+      <div id="steer-center"></div>
+    </div>
+
+    <!-- steering fallback pads -->
+    <div id="steer-pads">
+      <button id="pad-left" class="steer-pad">◀</button>
+      <button id="pad-right" class="steer-pad">▶</button>
+    </div>
+
+    <!-- pedals -->
+    <div id="pedals">
+      <button id="pedal-brake" class="pedal brake"><span>BRAKE</span><small>hold</small></button>
+      <div id="mid-cluster">
+        <button id="btn-hand" class="round">HAND<br>BRAKE</button>
+        <button id="btn-nitro" class="round nitro">NITRO</button>
+      </div>
+      <button id="pedal-throttle" class="pedal throttle"><span>THROTTLE</span><small>hold</small></button>
+    </div>
+
+    <footer id="status-bar">
+      <span id="st-pair">PIN ------</span>
+      <span id="st-send">sent 0</span>
+      <span id="st-motion">motion: unavailable</span>
+      <span id="st-battery">battery n/a</span>
+    </footer>
+
+    <div id="rotate-hint" class="hidden">⟳ ROTATE TO LANDSCAPE</div>
+    <div id="toast"></div>
+  </section>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/controller.js"></script>
+</body>
+</html>

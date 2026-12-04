@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05070d">
+<title>PYANUJ RACING — 3D Motorsport</title>
+<link rel="stylesheet" href="/css/game.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%2305070d'/><text y='74' x='50' text-anchor='middle' font-size='64' font-family='Arial Black' fill='%2300e5ff'>P</text></svg>">
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ======================= LOADING ======================= -->
+  <div id="loading" class="screen">
+    <div class="brand-block">
+      <div class="brand-pyanuj">PYANUJ</div>
+      <div class="brand-racing">RACING</div>
+      <div class="brand-sub">3D MOTORSPORT EXPERIENCE</div>
+    </div>
+    <div class="load-bar"><div id="load-fill"></div></div>
+    <div id="load-text">Initialising engine…</div>
+  </div>
+
+  <!-- ======================= MAIN MENU ======================= -->
+  <div id="menu" class="screen hidden">
+    <div class="brand-block small">
+      <div class="brand-pyanuj">PYANUJ</div>
+      <div class="brand-racing">RACING</div>
+    </div>
+    <nav class="menu-nav">
+      <button class="btn primary" data-action="play">PLAY</button>
+      <button class="btn" data-action="garage">GARAGE</button>
+      <button class="btn" data-action="settings">SETTINGS</button>
+      <button class="btn" data-action="controls">CONTROLS</button>
+      <button class="btn" data-action="about">ABOUT</button>
+    </nav>
+    <div class="menu-footer">
+      <button class="btn ghost" data-action="pair">📱 CONNECT PHONE CONTROLLER</button>
+      <div class="menu-hint">Quick Race · 5 AI opponents · 3 laps</div>
+    </div>
+  </div>
+
+  <!-- ======================= GARAGE ======================= -->
+  <div id="garage" class="screen panel hidden">
+    <header class="panel-head">
+      <h2>GARAGE</h2>
+      <button class="btn ghost small-btn" data-action="back-menu">← BACK</button>
+    </header>
+    <div class="garage-body">
+      <div class="garage-preview"><canvas id="garage-canvas"></canvas><div class="preview-hint">drag to rotate</div></div>
+      <div class="garage-side">
+        <div id="car-cards" class="car-cards"></div>
+        <div class="stat-bars" id="car-stats"></div>
+        <button class="btn primary" data-action="select-car">SELECT FOR RACE</button>
+        <div id="garage-msg" class="hint-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= SETTINGS ======================= -->
+  <div id="settings" class="screen panel hidden">
+    <header class="panel-head">
+      <h2>SETTINGS</h2>
+      <button class="btn ghost small-btn" data-action="back-menu">← BACK</button>
+    </header>
+    <div class="panel-body settings-grid">
+      <label class="field">
+        <span>Graphics preset</span>
+        <select id="set-quality">
+          <option value="low">LOW — max FPS (integrated GPUs)</option>
+          <option value="medium" selected>MEDIUM — balanced</option>
+          <option value="high">HIGH — cinematic</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Resolution scale <b id="set-res-val">100%</b></span>
+        <input type="range" id="set-res" min="50" max="100" step="5" value="100">
+      </label>
+      <label class="field">
+        <span>Master volume <b id="set-vol-val">70%</b></span>
+        <input type="range" id="set-vol" min="0" max="100" step="5" value="70">
+      </label>
+      <label class="field">
+        <span>AI difficulty</span>
+        <select id="set-difficulty">
+          <option value="easy">EASY</option>
+          <option value="medium" selected>MEDIUM</option>
+          <option value="hard">HARD</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Laps</span>
+        <select id="set-laps">
+          <option value="1">1 LAP (quick)</option>
+          <option value="2">2 LAPS</option>
+          <option value="3" selected>3 LAPS</option>
+          <option value="5">5 LAPS</option>
+        </select>
+      </label>
+      <label class="field check"><input type="checkbox" id="set-fps" checked><span>Show FPS counter</span></label>
+      <label class="field check"><input type="checkbox" id="set-shake" checked><span>Camera shake effects</span></label>
+      <label class="field check"><input type="checkbox" id="set-minimap" checked><span>Show minimap</span></label>
+      <div class="field"><button class="btn" data-action="apply-settings">APPLY SETTINGS</button></div>
+      <div id="settings-msg" class="hint-msg"></div>
+    </div>
+  </div>
+
+  <!-- ======================= CONTROLS ======================= -->
+  <div id="controls" class="screen panel hidden">
+    <header class="panel-head">
+      <h2>CONTROLS</h2>
+      <button class="btn ghost small-btn" data-action="back-menu">← BACK</button>
+    </header>
+    <div class="panel-body controls-cols">
+      <div>
+        <h3>KEYBOARD</h3>
+        <ul class="key-list">
+          <li><kbd>W</kbd>/<kbd>↑</kbd> Accelerate</li>
+          <li><kbd>S</kbd>/<kbd>↓</kbd> Brake / Reverse</li>
+          <li><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> Steer</li>
+          <li><kbd>Shift</kbd> Nitro boost</li>
+          <li><kbd>Space</kbd> Handbrake (drift)</li>
+          <li><kbd>C</kbd> Camera mode</li>
+          <li><kbd>P</kbd>/<kbd>Esc</kbd> Pause</li>
+          <li><kbd>R</kbd> Reset car to track</li>
+        </ul>
+      </div>
+      <div>
+        <h3>PHONE CONTROLLER</h3>
+        <ul class="key-list">
+          <li>Tilt the phone to steer (motion)</li>
+          <li>Large pedals: throttle &amp; brake</li>
+          <li>Nitro + handbrake buttons</li>
+          <li>Touch fallback steering pads</li>
+          <li>6-digit PIN pairing + QR code</li>
+        </ul>
+        <button class="btn primary" data-action="pair">PAIR PHONE</button>
+      </div>
+      <div>
+        <h3>GAMEPAD</h3>
+        <ul class="key-list">
+          <li>Left stick / D-pad: steer</li>
+          <li>RT: throttle · LT: brake</li>
+          <li>A: nitro · X: handbrake</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= ABOUT ======================= -->
+  <div id="about" class="screen panel hidden">
+    <header class="panel-head">
+      <h2>ABOUT</h2>
+      <button class="btn ghost small-btn" data-action="back-menu">← BACK</button>
+    </header>
+    <div class="panel-body about-body">
+      <p><b>PYANUJ RACING</b> is a real 3D racing game built with Three.js, WebGL and Node.js + Socket.IO.
+      Race a closed circuit against five AI drivers, and steer with your Android phone as a wireless
+      motion wheel through the <code>/controller</code> page.</p>
+      <h3>Credits &amp; licences</h3>
+      <ul class="key-list" id="about-credits">
+        <li>Three.js — MIT</li>
+        <li>Socket.IO — MIT</li>
+        <li>Kenney assets — CC0 (see ASSET_MANIFEST.md)</li>
+        <li>Poly Haven textures/HDRIs — CC0 (see ASSET_MANIFEST.md)</li>
+        <li>Sounds: original WebAudio synthesis + CC0 samples</li>
+      </ul>
+      <p class="hint-msg">Full asset provenance in <code>ASSET_MANIFEST.md</code>.</p>
+    </div>
+  </div>
+
+  <!-- ======================= PAIRING OVERLAY ======================= -->
+  <div id="pairing" class="overlay hidden">
+    <div class="overlay-card">
+      <header class="panel-head"><h2>PHONE CONTROLLER</h2>
+        <button class="btn ghost small-btn" data-action="close-pair">✕</button></header>
+      <div class="pair-body">
+        <div class="pair-qr"><img id="pair-qr-img" alt="QR code"><div class="qr-fallback" id="pair-qr-fallback"></div></div>
+        <div class="pair-info">
+          <div class="pin-label">PAIRING PIN</div>
+          <div class="pin-value" id="pair-pin">------</div>
+          <div class="pair-url" id="pair-url"></div>
+          <ol class="pair-steps">
+            <li>Connect your phone to the same Wi-Fi network</li>
+            <li>Scan the QR code (or open the URL on the phone)</li>
+            <li>Tap <b>ENABLE MOTION</b> and hold the phone in landscape</li>
+          </ol>
+          <div class="pair-status" id="pair-status">Waiting for controller…</div>
+          <div class="pair-latency" id="pair-latency"></div>
+          <div class="btn-row">
+            <button class="btn" data-action="new-pin">NEW PIN</button>
+            <button class="btn" data-action="copy-url">COPY URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-topleft">
+      <div class="hud-pos"><span id="hud-pos-num">1</span><small>/6</small></div>
+      <div class="hud-lap">LAP <b id="hud-lap">1</b>/<b id="hud-laps">3</b></div>
+    </div>
+    <div class="hud-topcenter">
+      <div id="hud-timer">0:00.00</div>
+      <div id="hud-best">BEST —</div>
+    </div>
+    <div class="hud-topright">
+      <div id="hud-fps">60 FPS</div>
+      <div id="hud-ctrl" class="ctrl-off">⌨ KEYBOARD</div>
+    </div>
+
+    <div id="hud-center-msg"></div>
+    <div id="hud-countdown"></div>
+
+    <div class="hud-bottomleft">
+      <canvas id="minimap" width="220" height="220"></canvas>
+    </div>
+
+    <div class="hud-bottomcenter">
+      <div id="hud-gear">N</div>
+      <div class="rpm-track"><div id="hud-rpm"></div></div>
+    </div>
+
+    <div class="hud-bottomright">
+      <div class="speed-row"><span id="hud-speed">0</span><small>KM/H</small></div>
+      <div class="nitro-track"><div id="hud-nitro"></div></div>
+      <div class="nitro-label">NITRO</div>
+    </div>
+
+    <div id="hud-standings"></div>
+  </div>
+
+  <!-- ======================= PAUSE ======================= -->
+  <div id="pause" class="overlay hidden">
+    <div class="overlay-card narrow">
+      <header class="panel-head"><h2>PAUSED</h2></header>
+      <div class="pause-btns">
+        <button class="btn primary" data-action="resume">RESUME</button>
+        <button class="btn" data-action="restart">RESTART RACE</button>
+        <button class="btn" data-action="quit-menu">QUIT TO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= RESULTS ======================= -->
+  <div id="results" class="overlay hidden">
+    <div class="overlay-card">
+      <header class="panel-head"><h2 id="results-title">RACE COMPLETE</h2></header>
+      <div class="panel-body">
+        <table class="results-table">
+          <thead><tr><th>POS</th><th>DRIVER</th><th>TIME</th><th>GAP</th></tr></thead>
+          <tbody id="results-rows"></tbody>
+        </table>
+        <div class="btn-row">
+          <button class="btn primary" data-action="restart">RACE AGAIN</button>
+          <button class="btn" data-action="quit-menu">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three.module.js",
+    "three/addons/": "/vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

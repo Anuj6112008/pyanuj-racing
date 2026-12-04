@@ -1,0 +1,16 @@
+# PYANUJ RACING — Render hosting blueprint
+# Docs: https://render.com/docs/web-services
+services:
+  - type: web
+    name: pyanuj-racing
+    runtime: node
+    plan: free                     # works on the free tier; upgrade as needed
+    buildCommand: npm ci           # installs express, socket.io, qrcode, three, playwright
+    startCommand: npm start        # node server.js — binds 0.0.0.0, uses process.env.PORT
+    healthCheckPath: /health       # server responds {"status":"ok",...}
+    envVars:
+      - key: NODE_ENV
+        value: production          # enables static asset caching (1h)
+      - key: PORT                  # Render injects this automatically; server reads it
+        sync: false
+    autoDeploy: true

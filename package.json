@@ -1,0 +1,32 @@
+{
+  "name": "pyanj-racing",
+  "version": "1.0.0",
+  "description": "PYANUJ RACING - premium browser-based 3D racing game with mobile tilt controller",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "racing",
+    "three.js",
+    "webgl",
+    "socket.io",
+    "mobile-controller"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1",
+    "three": "^0.171.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1"
+  }
+}
