@@ -76,7 +76,11 @@ export class VehiclePhysics {
     const steerAuth = 1 / (1 + speedAbs * 0.032);                 // less angle at speed
     const motionGate = THREE.MathUtils.clamp(speedAbs / 5, 0, 1);  // can't turn when parked
     const dir = vLong >= -0.1 ? 1 : -1;
-    this.yaw += this.steerInput * p.steerRate * steerAuth * motionGate * dir * dt;
+    // Sign convention: positive steering = turn RIGHT (matches keyboard D/→,
+    // gamepad right stick, and phone tilt-right). forward=(sin,cos) means a
+    // positive yaw increment rotates the nose toward +X, which is the car's
+    // LEFT side — so steering must subtract from yaw.
+    this.yaw -= this.steerInput * p.steerRate * steerAuth * motionGate * dir * dt;
 
     // ---- longitudinal forces ----
     let force = 0;

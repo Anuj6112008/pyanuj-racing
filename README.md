@@ -3,7 +3,7 @@
 A complete, playable **3D browser racing game** built with Three.js + Node.js, featuring a
 **mobile tilt-controller** — turn your phone into a steering wheel over Wi-Fi.
 
-![status](https://img.shields.io/badge/status-playable-brightgreen) ![tests](https://img.shields.io/badge/tests-67-green) ![three](https://img.shields.io/badge/Three.js-r171-blue)
+![status](https://img.shields.io/badge/status-playable-brightgreen) ![tests](https://img.shields.io/badge/tests-68-green) ![three](https://img.shields.io/badge/Three.js-r171-blue)
 
 ---
 
@@ -18,7 +18,7 @@ A complete, playable **3D browser racing game** built with Three.js + Node.js, f
 | **Pairing** | 6-digit PIN + QR code, one-controller lock, disconnect safety (auto brake-to-stop) |
 | **UI** | Main menu, garage, settings (laps / graphics preset / resolution scale / volume), controls + about screens, HUD (speed, lap, position, timer, nitro) |
 | **Audio** | Procedural WebAudio engine + UI sounds (no external files required) |
-| **QA** | Automated Playwright suite (67 checks) + `QA_REPORT.md` |
+| **QA** | Automated Playwright suite (68 checks) + `QA_REPORT.md` |
 
 ---
 
@@ -114,7 +114,7 @@ WebAudio sounds) or vendored **Three.js r171** (MIT). See
 ## ✅ Testing
 
 ```bash
-npm test                 # full suite: 67 checks (~3 min) → QA_REPORT.md
+npm test                 # full suite: 68 checks (~3 min) → QA_REPORT.md
 node tests/smoke.js      # quick boot smoke test (~30 s)
 ```
 
@@ -129,6 +129,8 @@ the report is written to `QA_REPORT.md`.
 | `tests/debug-flow.js` | race state-machine flow tracing |
 | `tests/debug-controller.js` | pairing + control-packet round trip |
 | `tests/debug-tilt.js` / `debug-tilt2.js` | motion-permission + synthetic orientation events |
+| `tests/debug-steer.js` | steering-sign verification (Right→right, Left→left, AI tracking) |
+| `tests/fps-probe.js` | quick FPS-peak probe (checks whether the host can sustain the QA perf bar) |
 
 Run any of them with the server up, e.g. `node tests/debug-tilt2.js`.
 

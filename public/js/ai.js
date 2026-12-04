@@ -85,7 +85,10 @@ export class AIDriver {
     const localX = rel.x * cosY - rel.z * sinY;
     const localZ = rel.x * sinY + rel.z * cosY;
     const desiredAngle = Math.atan2(localX, localZ);
-    let steering = THREE.MathUtils.clamp(desiredAngle * 2.4, -1, 1);
+    // localX points along the physics "right" basis, which is the car's LEFT
+    // side, and (after the steering-sign fix) positive steering turns right —
+    // so negate desiredAngle to keep the AI tracking its target line.
+    let steering = THREE.MathUtils.clamp(-desiredAngle * 2.4, -1, 1);
     // small style-based jitter for personality
     steering += Math.sin(performance.now() * 0.001 * (3 + st.skill * 4)) * (1 - st.skill) * 0.12;
     steering = THREE.MathUtils.clamp(steering, -1, 1);

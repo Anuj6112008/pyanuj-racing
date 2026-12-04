@@ -288,6 +288,7 @@ export class UI {
         fb.textContent = url;
       }
       this._pairUrl = url;
+      this._pairPin = res.pin;
       this.updateControllerStatus({ connected: false });
     };
     if (refresh) this.network.newPin(doShow);
@@ -295,6 +296,14 @@ export class UI {
   }
 
   updateControllerStatus(status) {
+    // self-heal: a socket reconnect can rotate the session PIN server-side —
+    // if the pairing screen is open and showing an older PIN, re-fetch so the
+    // on-screen QR/PIN never goes stale.
+    if (status && status.pin && this._pairPin && status.pin !== this._pairPin &&
+      this.overlays.pairing && !this.overlays.pairing.classList.contains('hidden')) {
+      this._pairPin = status.pin;
+      this.requestPairing(false);
+    }
     const el = document.getElementById('pair-status');
     const lat = document.getElementById('pair-latency');
     if (!el) return;

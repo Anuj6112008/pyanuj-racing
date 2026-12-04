@@ -214,6 +214,18 @@ async function boot() {
       } else if (!on) p.autoAI = null;
       return Boolean(p.autoAI);
     },
+    freezeAI: (on) => {
+      app._freezeAI = Boolean(on);
+      if (!app._freezeAI) {
+        // clear any stuck/reverse state the hold may have built up so the
+        // AI drives away normally instead of triggering reverse recovery
+        for (const v of app.vehicles) {
+          v.physics.stuckTimer = 0;
+          if (v.ai) v.ai.reverseTimer = 0;
+        }
+      }
+      return app._freezeAI;
+    },
     snapshot: () => ({
       state: app.state,
       raceState: app.race ? app.race.state : 'none',
@@ -222,7 +234,12 @@ async function boot() {
         z: app.vehicles[0].physics.position.z,
         speed: app.vehicles[0].physics.speed,
         yaw: app.vehicles[0].physics.yaw,
-        nitro: app.vehicles[0].physics.nitro
+        nitro: app.vehicles[0].physics.nitro,
+        // diagnostics (steering sign / input pipeline debugging)
+        steer: app.vehicles[0].physics.steerInput,
+        long: app.vehicles[0].physics.longSpeed,
+        remoteS: app.input.remote ? app.input.remote.steering : null,
+        remoteLive: app.input._packetLive()
       } : null,
       ai: app.vehicles.slice(1).map(v => ({
         x: v.physics.position.x, z: v.physics.position.z, speed: v.physics.speed
@@ -477,19 +494,31 @@ function loop(t) {
     }
 
     // ---- simulate ----
+    const freezeAI = Boolean(app._freezeAI);   // QA mode: hold AI in place
     for (const v of app.vehicles) {
-      const inp = v.isPlayer
-        ? (v.autoAI ? v.autoAI.update(dt, app.vehicles, app.race.racing) : playerInput)
-        : v.ai.update(dt, app.vehicles, app.race.racing);
+      let inp;
+      if (v.isPlayer) {
+        inp = v.autoAI ? v.autoAI.update(dt, app.vehicles, app.race.racing) : playerInput;
+      } else if (freezeAI) {
+        inp = { steering: 0, throttle: 0, brake: 1, nitro: false, handbrake: false };
+        v.physics.stuckTimer = 0;   // a QA hold must not count as "stuck"
+      } else {
+        inp = v.ai.update(dt, app.vehicles, app.race.racing);
+      }
       v.physics.update(dt, inp);
     }
-    resolveCarCollisions(app.vehicles.map(v => v.physics), (mag, a, b) => {
-      if (a === player.physics || b === player.physics) {
-        app.audio.collision(mag * 0.8);
-        if (app.settings.cameraShake) app.camera.addShake(Math.min(1, mag / 16));
-        app.effects.sparks(player.physics.position, Math.min(2, mag / 9));
-      }
-    });
+    // car-car resolution is skipped while frozen so control measurements
+    // aren't polluted by traffic rams (barrier physics stay active inside
+    // physics.update)
+    if (!freezeAI) {
+      resolveCarCollisions(app.vehicles.map(v => v.physics), (mag, a, b) => {
+        if (a === player.physics || b === player.physics) {
+          app.audio.collision(mag * 0.8);
+          if (app.settings.cameraShake) app.camera.addShake(Math.min(1, mag / 16));
+          app.effects.sparks(player.physics.position, Math.min(2, mag / 9));
+        }
+      });
+    }
 
     // ---- race director ----
     app.race.update(dt);
